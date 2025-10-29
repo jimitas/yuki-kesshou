@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="雪の結晶が温度や湿度によって異なる形に成長する過程を視覚的に学ぶシミュレーション">
+    <title>雪の結晶成長シミュレーション | Snowflake Growth Simulator</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- ヘッダー -->
+        <header class="header">
+            <h1>雪の結晶成長シミュレーション</h1>
+            <p class="subtitle">温度と湿度で変わる、美しい結晶の世界</p>
+        </header>
+
+        <!-- メインキャンバスエリア -->
+        <main class="main-content">
+            <!-- キャンバスコンテナ -->
+            <div class="canvas-container">
+                <canvas id="snowflakeCanvas" width="600" height="600" aria-label="雪の結晶シミュレーション表示エリア"></canvas>
+                <canvas id="particleCanvas" width="600" height="600" aria-hidden="true"></canvas>
+            </div>
+
+            <!-- 現在の結晶タイプ表示 -->
+            <div class="crystal-type-display" role="status" aria-live="polite">
+                <span class="label">現在の結晶タイプ:</span>
+                <span id="crystalType" class="value">樹枝状</span>
+            </div>
+
+            <!-- パラメータコントロール -->
+            <section class="controls-section" aria-label="環境パラメータ設定">
+                <div class="control-group">
+                    <label for="temperatureSlider">
+                        <span class="control-label">温度</span>
+                        <span id="temperatureValue" class="control-value">-15°C</span>
+                    </label>
+                    <input
+                        type="range"
+                        id="temperatureSlider"
+                        min="-40"
+                        max="0"
+                        value="-15"
+                        step="1"
+                        aria-valuemin="-40"
+                        aria-valuemax="0"
+                        aria-valuenow="-15"
+                        aria-valuetext="-15度">
+                    <div class="slider-labels">
+                        <span>-40°C</span>
+                        <span>0°C</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label for="humiditySlider">
+                        <span class="control-label">湿度（過飽和度）</span>
+                        <span id="humidityValue" class="control-value">中</span>
+                    </label>
+                    <input
+                        type="range"
+                        id="humiditySlider"
+                        min="0"
+                        max="100"
+                        value="50"
+                        step="1"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        aria-valuenow="50"
+                        aria-valuetext="中程度の湿度">
+                    <div class="slider-labels">
+                        <span>低</span>
+                        <span>高</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 再生コントロール -->
+            <section class="playback-controls" aria-label="再生コントロール">
+                <button id="playPauseBtn" class="control-btn primary" aria-label="再生">
+                    <span class="btn-icon">▶️</span>
+                    <span class="btn-text">再生</span>
+                </button>
+                <button id="resetBtn" class="control-btn" aria-label="リセット">
+                    <span class="btn-icon">⏹️</span>
+                    <span class="btn-text">リセット</span>
+                </button>
+                <div class="speed-control">
+                    <label for="speedSelect" class="sr-only">再生速度</label>
+                    <select id="speedSelect" class="control-select" aria-label="再生速度選択">
+                        <option value="0.5">速度: 0.5x</option>
+                        <option value="1" selected>速度: 1x</option>
+                        <option value="2">速度: 2x</option>
+                        <option value="4">速度: 4x</option>
+                    </select>
+                </div>
+                <button id="snapshotBtn" class="control-btn" aria-label="スナップショット保存">
+                    <span class="btn-icon">📸</span>
+                    <span class="btn-text">保存</span>
+                </button>
+            </section>
+
+            <!-- オプション -->
+            <section class="options-section" aria-label="表示オプション">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="particleToggle" checked aria-label="パーティクル表示切替">
+                    <span>パーティクル表示</span>
+                </label>
+            </section>
+
+            <!-- 中谷ダイアグラム -->
+            <section class="diagram-section" aria-label="中谷ダイアグラム">
+                <h2 class="section-title">中谷ダイアグラム（温度×湿度マップ）</h2>
+                <div class="diagram-container">
+                    <canvas id="nakayaDiagram" width="500" height="300" aria-label="温度と湿度による結晶形状の分布図"></canvas>
+                    <div id="currentPoint" class="diagram-point" aria-hidden="true"></div>
+                </div>
+                <p class="diagram-description">
+                    現在の温度と湿度の位置が<span class="highlight">●</span>で表示されています
+                </p>
+            </section>
+
+            <!-- 教育コンテンツボタン -->
+            <section class="education-section" aria-label="教育コンテンツ">
+                <h2 class="section-title">もっと学ぼう！</h2>
+                <div class="education-buttons">
+                    <button class="edu-btn" data-content="1" aria-label="解説1: 雪の結晶とは？">
+                        <span class="edu-number">1</span>
+                        <span class="edu-title">雪の結晶とは？</span>
+                    </button>
+                    <button class="edu-btn" data-content="2" aria-label="解説2: 温度と結晶の形">
+                        <span class="edu-number">2</span>
+                        <span class="edu-title">温度と結晶の形</span>
+                    </button>
+                    <button class="edu-btn" data-content="3" aria-label="解説3: 湿度の影響">
+                        <span class="edu-number">3</span>
+                        <span class="edu-title">湿度の影響</span>
+                    </button>
+                    <button class="edu-btn" data-content="4" aria-label="解説4: 同じ形がない理由">
+                        <span class="edu-number">4</span>
+                        <span class="edu-title">同じ形がない理由</span>
+                    </button>
+                    <button class="edu-btn" data-content="5" aria-label="解説5: 雪の結晶の分類">
+                        <span class="edu-number">5</span>
+                        <span class="edu-title">雪の結晶の分類</span>
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- フッター -->
+        <footer class="footer">
+            <p>&copy; 2025 雪の結晶成長シミュレーション | 教育用途</p>
+        </footer>
+    </div>
+
+    <!-- 教育コンテンツモーダル -->
+    <div id="educationModal" class="modal" role="dialog" aria-labelledby="modalTitle" aria-hidden="true">
+        <div class="modal-content">
+            <button class="modal-close" aria-label="閉じる">&times;</button>
+            <h3 id="modalTitle" class="modal-title"></h3>
+            <div id="modalBody" class="modal-body"></div>
+        </div>
+    </div>
+
+    <!-- スクリーンリーダー用ライブリージョン -->
+    <div role="status" aria-live="polite" aria-atomic="true" class="sr-only" id="liveRegion"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
